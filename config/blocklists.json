@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "lists": [
+    {
+      "id": "adguard-dns",
+      "name": "AdGuard DNS filter",
+      "url": "https://adguardteam.github.io/HostlistsRegistry/assets/filter_1.txt",
+      "category": "ads-trackers",
+      "enabled": true
+    },
+    {
+      "id": "phishing-url",
+      "name": "Phishing URL Blocklist",
+      "url": "https://adguardteam.github.io/HostlistsRegistry/assets/filter_9.txt",
+      "category": "malware-phishing",
+      "enabled": true
+    }
+  ],
+  "note": "Review list sources and false positives before enabling on production clients."
+}
