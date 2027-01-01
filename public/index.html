@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827"><title>Fahim Smart DNS</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121d30;--line:#26364f;--muted:#9aabc2;--text:#edf4ff;--blue:#6ea8fe;--green:#55d6a1}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 0,#1b3150 0,transparent 45%),var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,sans-serif}
+main{max-width:1120px;margin:auto;padding:32px 22px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}.brand{display:flex;gap:13px;align-items:center}.logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#54c6ff,#786cff);display:grid;place-items:center;font-weight:900;color:#071323;font-size:20px}h1{font-size:23px;margin:0}p{color:var(--muted);margin:4px 0}.pill{border:1px solid #245b4d;color:var(--green);border-radius:99px;padding:6px 11px;font-size:12px}
+.hero{margin:32px 0 22px;padding:26px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(120deg,#172a43,#121d30)}.hero h2{margin:0 0 7px;font-size:25px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:19px}.card h3{margin:0 0 10px;font-size:15px}.state{font-size:20px;font-weight:700}.muted{color:var(--muted);font-size:13px}.section{margin-top:24px}.login{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}input,button{font:inherit;border-radius:10px;padding:11px 13px;border:1px solid var(--line)}input{background:#0b1423;color:var(--text);min-width:220px;flex:1}button{background:var(--blue);color:#081426;border:0;font-weight:700;cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0a1321;padding:14px;border-radius:12px;color:#c9ddff;min-height:50px}.warn{border-left:3px solid #e5b45a;padding:12px 14px;background:#2b2519;border-radius:8px;color:#f4d79b}.footer{margin-top:30px;color:var(--muted);font-size:12px}
+</style></head>
+<body><main>
+<header class="top"><div class="brand"><div class="logo">F</div><div><h1>Fahim Smart DNS</h1><p>Privacy • Filtering • Network control</p></div></div><span class="pill">CONTROL PLANE</span></header>
+<section class="hero"><h2>Your network, under control.</h2><p>এক জায়গা থেকে DNS filtering ও network services পরিচালনার জন্য control dashboard.</p></section>
+<section class="grid">
+<div class="card"><h3>Dashboard</h3><div class="state" id="dash">Checking…</div><div class="muted">Railway web service</div></div>
+<div class="card"><h3>DNS filtering</h3><div class="state">Not connected</div><div class="muted">Requires DNS data-plane server</div></div>
+<div class="card"><h3>Country proxy</h3><div class="state">Not connected</div><div class="muted">Requires regional VPS egress nodes</div></div>
+<div class="card"><h3>Protection policy</h3><div class="state">Prepared</div><div class="muted">Ad, adult, gambling and threat categories</div></div>
+</section>
+<section class="section card"><h3>Admin access</h3><p>ADMIN_TOKEN Railway environment variable দিয়ে সেট করে এখানে প্রবেশ করো। Token শুধু এই browser tab-এর memory-তে থাকবে।</p>
+<div class="login"><input id="token" type="password" placeholder="Admin token" autocomplete="off"><button id="connect">Connect</button></div><p id="msg" class="muted" aria-live="polite"></p><pre id="details">Admin status is locked.</pre></section>
+<section class="section warn"><strong>Deployment note:</strong> Railway dashboard DNS resolver নয়। Public DNS-এর UDP/TCP port 53 এবং WireGuard-এর UDP traffic চালাতে উপযুক্ত VPS/network host প্রয়োজন। নিরাপদ client access ও abuse protection ছাড়া public recursive resolver চালু করা হবে না।</section>
+<div class="footer">Fahim Smart DNS · Initial control-plane build</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);let adminToken="";
+async function connect(){adminToken=$("token").value.trim();$("msg").textContent="Connecting…";try{const r=await fetch("/api/admin/status",{headers:{Authorization:"Bearer "+adminToken}});const d=await r.json();if(!r.ok)throw new Error(d.error||"Access denied");$("dash").textContent="Online";$("details").textContent=JSON.stringify(d,null,2);$("msg").textContent="Admin connection successful.";}catch(e){adminToken="";$("dash").textContent="Online";$("details").textContent="Admin status is locked."; $("msg").textContent=e.message;}}
+$("connect").addEventListener("click",connect);$("dash").textContent="Online";
+</script></body></html>
