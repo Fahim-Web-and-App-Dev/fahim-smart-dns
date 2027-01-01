@@ -1,5 +1,6 @@
-# Separate VPS DNS data plane. Do NOT expose this as an unrestricted public resolver.
-# Complete AdGuard Home's initial setup and configure client ACLs before opening port 53.
+# Separate VPS DNS data plane.
+# Ports bind to loopback for safe bootstrap. Use an SSH tunnel for setup.
+# Do NOT bind publicly until AdGuard client ACLs and host firewall rules are configured.
 services:
   unbound:
     image: mvance/unbound:1.22.0
@@ -14,10 +15,10 @@ services:
     restart: unless-stopped
     depends_on: [unbound]
     ports:
-      - "3000:3000/tcp" # initial setup UI; restrict with firewall
-      - "53:53/tcp"
-      - "53:53/udp"
-      - "853:853/tcp"
+      - "127.0.0.1:3000:3000/tcp" # setup UI; access through SSH tunnel
+      - "127.0.0.1:53:53/tcp"
+      - "127.0.0.1:53:53/udp"
+      - "127.0.0.1:853:853/tcp"
     volumes:
       - ./data/adguard/work:/opt/adguardhome/work
       - ./data/adguard/conf:/opt/adguardhome/conf
