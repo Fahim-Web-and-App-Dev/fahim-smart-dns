@@ -1,22 +1,26 @@
 # Fahim Smart DNS
 
-A Smart DNS platform scaffold with a Railway-hosted control dashboard and a separately hosted DNS data plane.
+Smart DNS control plane for Railway with an AdGuard Home integration and a separately hosted AdGuard Home + Unbound DNS data plane.
 
-## Current scope
+## Implemented control-plane features
 
-- Node.js dashboard/API for Railway.
-- Token-protected admin status and policy endpoints.
-- Starter policy categories: ads, trackers, adult, gambling, malware and phishing.
-- Docker Compose starter for AdGuard Home + Unbound on a separate VPS.
+- Node.js dashboard and public `/health` liveness endpoint.
+- Bearer-token protected admin API with timing-safe token comparison.
+- Admin request rate limiting and bounded JSON request bodies.
+- Local category policy read/update API with schema validation.
+- Optional AdGuard Home API adapter (status, statistics, custom rules and blocklist sync).
+- Starter AdGuard DNS and phishing blocklist definitions.
+- Node.js test suite and GitHub Actions CI workflow.
 
-## Deploy the control plane to Railway
+## Deploy the control plane
 
-1. Create a Railway service from this repository, branch `main`.
-2. Set a long random `ADMIN_TOKEN` in the service Variables.
-3. Deploy using the included Dockerfile.
-4. Open the generated Railway domain. The public health endpoint is `/health`; admin API requires `Authorization: Bearer <ADMIN_TOKEN>`.
+1. Deploy the repository to Railway using Node.js 22 or the included Dockerfile.
+2. Set a unique random `ADMIN_TOKEN` (for example, generate locally with `openssl rand -hex 32`).
+3. If AdGuard Home is already reachable over a private network, set `ADGUARD_URL`, `ADGUARD_USERNAME`, and `ADGUARD_PASSWORD`.
+4. Keep the AdGuard API private. Do not expose its administrative API or setup UI to the public internet.
+5. Open the generated Railway domain. `/health` is public; `/api/admin/*` requires `Authorization: Bearer <ADMIN_TOKEN>`.
 
-Generate a token locally with `openssl rand -hex 32`. Never commit the token to Git.
+See [Environment variables](.env.example), [Admin API](docs/api.md), and the [production checklist](docs/production-checklist.md).
 
 ## DNS data plane (separate VPS required)
 
@@ -25,18 +29,23 @@ Railway web services are not a suitable general-purpose public DNS host: convent
 On a fresh supported Linux VPS:
 
 1. Install Docker Engine and the Compose plugin.
-2. Clone this repository.
-3. Review `docker-compose.dns.yml` and `dns/unbound.conf`.
-4. Start with `docker compose -f docker-compose.dns.yml up -d`.
-5. Complete AdGuard Home setup privately, set its upstream DNS to `unbound:5335`, and configure strict client ACLs, rate limits and firewall rules.
-6. Do not open recursive DNS to the internet until access controls and abuse protections have been tested.
+2. Clone this repository and review `docker-compose.dns.yml` and `dns/unbound.conf`.
+3. Start the stack with `docker compose -f docker-compose.dns.yml up -d`.
+4. Complete AdGuard Home setup privately and set its upstream DNS to `unbound:5335`.
+5. Configure strict client ACLs, rate limits, host firewall rules, and private administrative access.
+6. Do not open recursive DNS to the internet until access controls and abuse protections have been externally tested.
 
-The compose file is a starter, not a production-hardened public resolver. Restrict the setup UI (port 3000) to trusted admin IPs. Keep the resolver closed to unknown clients until policy is configured.
+The Compose file is a bootstrap configuration, not a production-hardened public resolver. The current DNS deployment still requires operator provisioning and security validation.
 
 ## Country proxy
 
-Country-specific egress requires a separate VPS/node in each target country, plus a secure VPN/proxy control plane. DNS filtering alone does not change a user's public IP. This repository does not yet claim to provide country proxy service.
+Country-specific egress requires a separate VPS/node in each target country, plus a secure VPN/proxy control plane (for example, WireGuard). DNS filtering alone does not change a user's public IP. Country proxy service is not implemented or included in this release.
 
-## Security and status
+## Important limitations
 
-The dashboard is a control-plane starter. DNS/proxy nodes are not yet connected to the dashboard; admin policy currently describes intended categories and is not yet enforced by a live resolver. Do not advertise this as a functioning public DNS service until the data plane, ACLs, monitoring and external tests are complete.
+- Category policy is saved by the control plane, but category enforcement is not automatically inferred from the policy flags. Actual blocking depends on AdGuard filters and rules.
+- AdGuard integration is optional and requires private network reachability plus valid AdGuard API credentials.
+- The control plane filesystem may be ephemeral on Railway. Persist policy storage or move it to a managed database before treating it as durable configuration.
+- Country proxy nodes, Wireguard provisioning, client/device management, DoH/DoT/DoQ listener configuration, external monitoring, and production DNS firewall deployment remain infrastructure tasks.
+
+Do not advertise this as a production public DNS or country proxy service until the data plane, ACLs, monitoring, and external security tests are complete.
