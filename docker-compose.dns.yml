@@ -1,0 +1,27 @@
+# Separate VPS DNS data plane. Do NOT expose this as an unrestricted public resolver.
+# Complete AdGuard Home's initial setup and configure client ACLs before opening port 53.
+services:
+  unbound:
+    image: mvance/unbound:1.22.0
+    container_name: smartdns-unbound
+    restart: unless-stopped
+    volumes:
+      - ./dns/unbound.conf:/opt/unbound/etc/unbound/unbound.conf:ro
+    networks: [dns_backend]
+  adguard:
+    image: adguard/adguardhome:v0.107.66
+    container_name: smartdns-adguard
+    restart: unless-stopped
+    depends_on: [unbound]
+    ports:
+      - "3000:3000/tcp" # initial setup UI; restrict with firewall
+      - "53:53/tcp"
+      - "53:53/udp"
+      - "853:853/tcp"
+    volumes:
+      - ./data/adguard/work:/opt/adguardhome/work
+      - ./data/adguard/conf:/opt/adguardhome/conf
+    networks: [dns_backend]
+networks:
+  dns_backend:
+    driver: bridge
