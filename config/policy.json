@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "mode": "deny-by-category",
+  "categories": {
+    "ads": true,
+    "trackers": true,
+    "adult": true,
+    "gambling": true,
+    "malware": true,
+    "phishing": true
+  },
+  "notes": [
+    "Use maintained blocklists from reputable providers.",
+    "Review false positives before enabling lists for all clients.",
+    "Apply per-client access controls and rate limits before public exposure."
+  ]
+}
