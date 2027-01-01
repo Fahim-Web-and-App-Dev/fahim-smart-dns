@@ -1,12 +1,13 @@
 {
   "name": "fahim-smart-dns",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "Smart DNS control dashboard and deployment scaffolding",
+  "description": "Smart DNS control plane with an AdGuard Home API adapter and separate DNS data-plane deployment",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "check": "node --check server.js"
+    "check": "node --check server.js && node --check lib/adguard.js",
+    "test": "node --test"
   },
   "engines": {
     "node": ">=20"
